@@ -5,12 +5,12 @@
 ## Highlights:
 
 - 🚀 Tech stack: Next.js, React, Tailwind & Shadcn UI
-- 🎙️ Voice AI Assistant (Vapi)
+- 💬 AI Chat Assistant (Gemini)
 - 🧠 LLM Integration (Gemini AI)
 - 🏋️ Personalized Workout Plans
 - 🥗 Custom Diet Programs
 - 🔒 Authentication & Authorization (Clerk)
-- 💾 Database (Convex)
+- 💾 Database (MongoDB Atlas)
 - 🎬 Real-time Program Generation
 - 💻 Layouts
 - 🎭 Client & Server Components
@@ -27,9 +27,13 @@
 ## Setup .env file
 
 ```js
+# MongoDB Configuration
+MONGODB_URI=mongodb+srv://your-username:your-password@cluster0.mongodb.net/codeflex-ai?retryWrites=true&w=majority
+
 # Clerk Authentication
 NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=
 CLERK_SECRET_KEY=
+CLERK_WEBHOOK_SECRET=
 
 # Clerk Redirect URLs
 NEXT_PUBLIC_CLERK_SIGN_IN_URL=/sign-in
@@ -39,10 +43,11 @@ NEXT_PUBLIC_CLERK_SIGN_UP_URL=/sign-up
 NEXT_PUBLIC_VAPI_WORKFLOW_ID=
 NEXT_PUBLIC_VAPI_API_KEY=
 
-# Convex Database
-CONVEX_DEPLOYMENT=
-NEXT_PUBLIC_CONVEX_URL=
+# Google Gemini AI
+GEMINI_API_KEY=
 ```
+
+See `SETUP.md` for detailed instructions on obtaining these keys and resolving common authentication issues.
 
 ## Getting Started
 
@@ -54,6 +59,7 @@ npm install
 ```
 
 3. Set up your environment variables as shown above
+
 4. Run the development server:
 
 ```shell
@@ -61,6 +67,8 @@ npm run dev
 ```
 
 5. Open [http://localhost:3000](http://localhost:3000) in your browser
+
+
 
 ## Deployment
 
@@ -79,7 +87,7 @@ Or connect your GitHub repository to Vercel for automatic deployments.
 - **Tailwind CSS & Shadcn UI**: For styling and UI components
 - **Clerk**: Authentication and user management
 - **Vapi**: Voice agent platform for conversational AI
-- **Convex**: Real-time database
+- **MongoDB Atlas**: Cloud database
 - **Gemini AI**: Large Language Model for generating personalized fitness programs
 
 ## Learn More
@@ -89,5 +97,6 @@ To learn more about the technologies used in this project:
 - [Next.js Documentation](https://nextjs.org/docs)
 - [Clerk Documentation](https://clerk.com/docs)
 - [Vapi Documentation](https://docs.vapi.ai)
-- [Convex Documentation](https://docs.convex.dev)
+- [MongoDB Documentation](https://docs.mongodb.com)
 - [Gemini AI Documentation](https://ai.google.dev/gemini-api)
+#

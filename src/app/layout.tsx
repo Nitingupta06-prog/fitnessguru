@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
-import ConvexClerkProvider from "@/providers/ConvexClerkProvider";
+import MongoClerkProvider from "@/providers/MongoClerkProvider";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
@@ -17,8 +17,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "CodeFlex AI - Get Jacked",
-  description: "A modern fitness AI platform to get jacked for free.",
+  title: "FitnessGuru - Your AI Personal Trainer",
+  description: "Transform your fitness journey with AI-powered personalized workout and nutrition plans. Get expert guidance tailored to your goals.",
 };
 
 export default function RootLayout({
@@ -27,7 +27,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <ConvexClerkProvider>
+    <MongoClerkProvider>
       <html lang="en">
         <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
           <Navbar />
@@ -42,6 +42,6 @@ export default function RootLayout({
           <Footer />
         </body>
       </html>
-    </ConvexClerkProvider>
+    </MongoClerkProvider>
   );
 }
