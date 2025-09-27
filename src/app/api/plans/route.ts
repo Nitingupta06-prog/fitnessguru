@@ -44,10 +44,10 @@ export async function POST(request: NextRequest) {
 // Get user plans (equivalent to convex getUserPlans query)
 export async function GET(request: NextRequest) {
   try {
-    await connectToDatabase();
-    
     const { searchParams } = new URL(request.url);
     const userId = searchParams.get('userId');
+
+    console.log("🔍 Fetching plans for userId:", userId);
 
     if (!userId) {
       return NextResponse.json(
@@ -56,9 +56,37 @@ export async function GET(request: NextRequest) {
       );
     }
 
+    // Connect with timeout
+    const connectionPromise = connectToDatabase();
+    const timeoutPromise = new Promise((_, reject) => 
+      setTimeout(() => reject(new Error('Database connection timeout')), 8000)
+    );
+
+    await Promise.race([connectionPromise, timeoutPromise]);
+
     const plans = await Plan.find({ userId })
       .sort({ createdAt: -1 })
       .lean();
+
+    console.log("📊 Found plans:", plans.length);
+    console.log("📋 Plan details:", plans.map(p => ({
+      id: (p._id as any).toString(),
+      name: p.name,
+      isActive: p.isActive,
+      createdAt: p.createdAt
+    })));
+
+    // Also check for any plans in the last 24 hours (regardless of userId)
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    const recentPlans = await Plan.find({ 
+      createdAt: { $gte: yesterday } 
+    }).lean();
+    
+    console.log("🕐 Recent plans (last 24h):", recentPlans.length);
+    if (recentPlans.length > 0) {
+      console.log("📝 Recent plan userIds:", recentPlans.map(p => p.userId));
+    }
 
     // Convert MongoDB ObjectIds to strings for JSON serialization
     const serializedPlans = plans.map(plan => ({
@@ -66,7 +94,15 @@ export async function GET(request: NextRequest) {
       _id: (plan._id as any).toString(),
     }));
 
-    return NextResponse.json({ plans: serializedPlans });
+    return NextResponse.json({ 
+      plans: serializedPlans,
+      debug: {
+        requestedUserId: userId,
+        foundPlansCount: plans.length,
+        recentPlansCount: recentPlans.length,
+        recentPlanUserIds: recentPlans.map(p => p.userId)
+      }
+    });
 
   } catch (error) {
     console.error('Error fetching user plans:', error);

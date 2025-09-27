@@ -54,6 +54,24 @@ const planSchema = new mongoose.Schema({
       type: Number,
       required: true,
     },
+    dailyNutrients: {
+      protein: {
+        type: Number,
+        required: true,
+      },
+      carbs: {
+        type: Number,
+        required: true,
+      },
+      fats: {
+        type: Number,
+        required: true,
+      },
+      fiber: {
+        type: Number,
+        required: true,
+      }
+    },
     meals: [{
       name: String,
       foods: [String],

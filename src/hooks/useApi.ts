@@ -15,28 +15,57 @@ export function useApiQuery<T>(endpoint: string, params?: Record<string, any>) {
         const url = new URL(endpoint, window.location.origin);
         if (params) {
           Object.entries(params).forEach(([key, value]) => {
-            url.searchParams.append(key, value);
+            if (value !== undefined && value !== null) {
+              url.searchParams.append(key, value);
+            }
           });
         }
 
-        const response = await fetch(url.toString());
+        // Add timeout to prevent hanging
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 15000); // 15 second timeout
+
+        const response = await fetch(url.toString(), {
+          signal: controller.signal,
+          headers: {
+            'Cache-Control': 'no-cache',
+          }
+        });
+
+        clearTimeout(timeoutId);
         
         if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
+          const errorText = await response.text();
+          throw new Error(`HTTP ${response.status}: ${errorText || 'Request failed'}`);
         }
         
         const result = await response.json();
         setData(result);
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'An error occurred');
+        if (err instanceof Error) {
+          if (err.name === 'AbortError') {
+            setError('Request timed out. Please check your connection.');
+          } else {
+            setError(err.message);
+          }
+        } else {
+          setError('An unexpected error occurred');
+        }
+        console.error('API Query Error:', err);
       } finally {
         setLoading(false);
       }
     };
 
+    // Only fetch if we have required params
+    if (params && Object.values(params).some(v => v === undefined || v === null)) {
+      setLoading(false);
+      return;
+    }
+
     fetchData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [endpoint, params]);
+  }, [endpoint, JSON.stringify(params)]);
 
   return { data, loading, error };
 }

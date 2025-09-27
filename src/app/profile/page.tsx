@@ -20,7 +20,11 @@ const ProfilePage = () => {
   const { user } = useUser();
   const userId = user?.id as string;
 
-  const { data: plansData } = useApiQuery<{ plans: any[] }>('/api/plans', { userId });
+  // Debug: Log current user ID
+  console.log("🆔 Current User ID:", userId);
+  console.log("👤 User object:", user);
+
+  const { data: plansData, loading, error } = useApiQuery<{ plans: any[] }>('/api/plans', { userId });
   const allPlans = plansData?.plans || [];
   const [selectedPlanId, setSelectedPlanId] = useState<null | string>(null);
 
@@ -29,6 +33,46 @@ const ProfilePage = () => {
   const currentPlan = selectedPlanId
     ? allPlans?.find((plan: any) => plan._id === selectedPlanId)
     : activePlan;
+
+  // Show loading state
+  if (loading) {
+    return (
+      <section className="relative z-10 pt-12 pb-32 flex-grow container mx-auto px-4">
+        <ProfileHeader user={user} />
+        <div className="flex items-center justify-center min-h-[400px]">
+          <div className="text-center space-y-4">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
+            <p className="text-muted-foreground">Loading your fitness plans...</p>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  // Show error state
+  if (error) {
+    return (
+      <section className="relative z-10 pt-12 pb-32 flex-grow container mx-auto px-4">
+        <ProfileHeader user={user} />
+        <div className="flex items-center justify-center min-h-[400px]">
+          <div className="text-center space-y-4 max-w-md">
+            <div className="text-red-500 text-xl">⚠️</div>
+            <h3 className="text-lg font-semibold">Database Connection Issue</h3>
+            <p className="text-muted-foreground text-sm">
+              We're having trouble connecting to the database. This is likely due to network configuration.
+            </p>
+            <Button 
+              onClick={() => window.location.reload()} 
+              variant="outline"
+              className="mt-4"
+            >
+              Try Again
+            </Button>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="relative z-10 pt-12 pb-32 flex-grow container mx-auto px-4">
@@ -173,6 +217,44 @@ const ProfilePage = () => {
                         {currentPlan.dietPlan.dailyCalories} KCAL
                       </div>
                     </div>
+
+                    {/* Daily Nutrients */}
+                    {currentPlan.dietPlan.dailyNutrients && (
+                      <div className="grid grid-cols-2 gap-4 mb-4">
+                        <div className="flex justify-between items-center">
+                          <span className="font-mono text-sm text-muted-foreground">
+                            PROTEIN TARGET
+                          </span>
+                          <div className="font-mono text-xl text-primary">
+                            {currentPlan.dietPlan.dailyNutrients.protein} G
+                          </div>
+                        </div>
+                        <div className="flex justify-between items-center">
+                          <span className="font-mono text-sm text-muted-foreground">
+                            CARBS TARGET
+                          </span>
+                          <div className="font-mono text-xl text-primary">
+                            {currentPlan.dietPlan.dailyNutrients.carbs} G
+                          </div>
+                        </div>
+                        <div className="flex justify-between items-center">
+                          <span className="font-mono text-sm text-muted-foreground">
+                            FATS TARGET
+                          </span>
+                          <div className="font-mono text-xl text-primary">
+                            {currentPlan.dietPlan.dailyNutrients.fats} G
+                          </div>
+                        </div>
+                        <div className="flex justify-between items-center">
+                          <span className="font-mono text-sm text-muted-foreground">
+                            FIBER TARGET
+                          </span>
+                          <div className="font-mono text-xl text-primary">
+                            {currentPlan.dietPlan.dailyNutrients.fiber} G
+                          </div>
+                        </div>
+                      </div>
+                    )}
 
                     <div className="h-px w-full bg-border my-4"></div>
 

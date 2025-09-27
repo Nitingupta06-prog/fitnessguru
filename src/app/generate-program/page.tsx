@@ -19,8 +19,32 @@ const GenerateProgramPage = () => {
   const [chatStarted, setChatStarted] = useState(false);
   const [programGenerated, setProgramGenerated] = useState(false);
 
-  const { user } = useUser();
+  const { user, isLoaded } = useUser();
   const router = useRouter();
+
+  // Debug user info
+  useEffect(() => {
+    if (isLoaded && user) {
+      console.log("👤 User loaded:", {
+        id: user.id,
+        firstName: user.firstName,
+        fullName: user.fullName,
+        imageUrl: user.imageUrl,
+        hasImage: !!user.imageUrl,
+        hasProfileImage: !!user.hasImage,
+        emailAddress: user.primaryEmailAddress?.emailAddress
+      });
+      
+      // Also check if the image URL is accessible
+      if (user.imageUrl) {
+        console.log("🖼️ Profile image URL:", user.imageUrl);
+      } else {
+        console.log("❌ No profile image URL found");
+      }
+    } else if (isLoaded && !user) {
+      console.log("❌ User not loaded or not authenticated");
+    }
+  }, [isLoaded, user]);
 
   const messageContainerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -177,6 +201,30 @@ Let's build your perfect fitness program together! 💪`
         {!chatStarted ? (
           /* WELCOME SCREEN */
           <div className="flex flex-col items-center justify-center space-y-8">
+            {/* User Profile Section */}
+            {user && (
+              <div className="text-center mb-4">
+                <div className="relative w-16 h-16 mx-auto mb-3">
+                  {user.imageUrl ? (
+                    <img 
+                      src={user.imageUrl} 
+                      alt={user.fullName || 'Your Profile'} 
+                      className="w-full h-full object-cover rounded-full border-2 border-primary/20"
+                    />
+                  ) : (
+                    <div className="w-full h-full rounded-full bg-gradient-to-br from-primary/30 to-secondary/30 flex items-center justify-center border-2 border-primary/20">
+                      <span className="text-lg font-bold text-primary">
+                        {user.firstName?.charAt(0) || user.fullName?.charAt(0) || 'U'}
+                      </span>
+                    </div>
+                  )}
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  Welcome back, {user.firstName || user.fullName || 'User'}!
+                </p>
+              </div>
+            )}
+
             <Card className="bg-card/90 backdrop-blur-sm border border-border overflow-hidden p-8 text-center max-w-md">
               <div className="mb-6">
                 <div className="relative size-24 mx-auto mb-4">
@@ -220,7 +268,17 @@ Let's build your perfect fitness program together! 💪`
                         : 'bg-secondary text-secondary-foreground'
                     }`}>
                       {msg.role === 'user' ? (
-                        <User size={16} />
+                        user?.imageUrl ? (
+                          <img 
+                            src={user.imageUrl} 
+                            alt={user.fullName || 'User'} 
+                            className="w-full h-full object-cover rounded-full"
+                          />
+                        ) : (
+                          <span className="text-xs font-bold">
+                            {user?.firstName?.charAt(0) || user?.fullName?.charAt(0) || 'U'}
+                          </span>
+                        )
                       ) : (
                         <img 
                           src="/ai-avatar.png" 
